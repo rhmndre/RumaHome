@@ -1,3 +1,23 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.auth-form input:not([type="checkbox"]) {
+    @apply mt-1 block w-full rounded-lg border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-800 shadow-sm transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-slate-500;
+}
+
+.auth-form input[type="checkbox"] {
+    @apply rounded border-slate-300 text-slate-800 shadow-sm focus:ring-slate-500;
+}
+
+.auth-form label {
+    @apply text-slate-700;
+}
+
+.auth-form a {
+    @apply text-slate-600 underline-offset-4 transition hover:text-slate-900;
+}
+
+.auth-form button[type="submit"] {
+    @apply rounded-lg border-slate-900 bg-slate-900 px-4 py-3 text-sm font-semibold normal-case tracking-normal shadow-sm transition hover:bg-slate-800 focus:bg-slate-800 focus:ring-slate-400 active:bg-slate-950;
+}

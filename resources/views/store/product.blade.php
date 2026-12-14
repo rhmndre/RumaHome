@@ -2,7 +2,7 @@
 
 @section('content')
     <div class="grid gap-8 md:grid-cols-2">
-        <div class="overflow-hidden rounded-2xl bg-white">
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             @if ($product->image)
                 <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}" class="h-full max-h-[34rem] w-full object-cover">
             @else
@@ -10,10 +10,10 @@
             @endif
         </div>
         <section>
-            <a href="{{ route('products.index') }}" class="text-sm font-semibold text-emerald-800 hover:underline">← Kembali ke katalog</a>
+            <a href="{{ route('products.index') }}" class="text-sm font-semibold text-slate-700 transition hover:text-slate-950 hover:underline">← Kembali ke katalog</a>
             <p class="mt-6 text-sm text-slate-500">{{ $product->category->name }}</p>
-            <h1 class="mt-2 text-3xl font-bold">{{ $product->name }}</h1>
-            <p class="mt-4 text-2xl font-bold text-emerald-800">Rp {{ number_format((float) $product->price, 0, ',', '.') }}</p>
+            <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{{ $product->name }}</h1>
+            <p class="mt-4 text-2xl font-bold text-slate-900">Rp {{ number_format((float) $product->price, 0, ',', '.') }}</p>
             <p class="mt-2 text-sm text-slate-600">Stok tersedia: {{ $product->stock }}</p>
             @if ($product->description)
                 <p class="mt-6 whitespace-pre-line text-slate-700">{{ $product->description }}</p>
@@ -25,12 +25,12 @@
                         <input type="hidden" name="product_id" value="{{ $product->id }}">
                         <label class="grid gap-2 text-sm font-medium">
                             Jumlah
-                            <input type="number" name="quantity" min="1" max="{{ min(99, $product->stock) }}" value="1" class="w-24 rounded-lg border-slate-300">
+                            <input type="number" name="quantity" min="1" max="{{ min(99, $product->stock) }}" value="1" class="w-24 rounded-lg border-slate-300 bg-white focus:border-slate-500 focus:ring-slate-500">
                         </label>
-                        <button class="rounded-lg bg-emerald-700 px-5 py-3 font-semibold text-white hover:bg-emerald-800">Tambah ke keranjang</button>
+                        <button type="submit" class="rounded-lg bg-slate-900 px-5 py-3 font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2">Tambah ke keranjang</button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="mt-8 inline-flex rounded-lg bg-emerald-700 px-5 py-3 font-semibold text-white hover:bg-emerald-800">Masuk untuk membeli</a>
+                    <a href="{{ route('login') }}" class="mt-8 inline-flex rounded-lg bg-slate-900 px-5 py-3 font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2">Masuk untuk membeli</a>
                 @endauth
             @else
                 <p class="mt-8 rounded-lg bg-amber-100 p-4 text-amber-900">Stok produk sedang habis.</p>

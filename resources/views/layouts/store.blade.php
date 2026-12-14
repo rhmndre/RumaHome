@@ -7,36 +7,39 @@
     <title>{{ config('app.name', 'RumaHome') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900">
-    <header class="border-b border-slate-200 bg-white">
-        <nav class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-4 sm:px-6 lg:px-8">
-            <a href="{{ route('home') }}" class="text-xl font-bold text-emerald-800">RumaHome</a>
-            <div class="flex items-center gap-4 text-sm font-medium">
-                <a href="{{ route('products.index') }}" class="hover:text-emerald-700">Produk</a>
+<body class="flex min-h-screen flex-col bg-slate-50 font-['Inter',sans-serif] text-slate-800 antialiased">
+    <header class="border-b border-slate-200 bg-white shadow-sm">
+        <nav class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+            <a href="{{ route('home') }}" class="inline-flex w-fit items-center rounded-lg bg-white">
+                <img src="{{ asset('images/rumahome-logo.jpg') }}" alt="RumaHome — Furnitur & Dekorasi Rumah" class="h-auto w-52">
+            </a>
+
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-medium">
+                <a href="{{ route('products.index') }}" class="text-slate-600 transition hover:text-slate-950">Produk</a>
                 @auth
-                    <a href="{{ route('cart.index') }}" class="hover:text-emerald-700">Keranjang</a>
-                    <a href="{{ route('profile.edit') }}" class="hover:text-emerald-700">{{ auth()->user()->name }}</a>
+                    <a href="{{ route('cart.index') }}" class="text-slate-600 transition hover:text-slate-950">Keranjang</a>
+                    <a href="{{ route('profile.edit') }}" class="max-w-40 truncate text-slate-600 transition hover:text-slate-950">{{ auth()->user()->name }}</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button class="hover:text-emerald-700">Keluar</button>
+                        <button type="submit" class="text-slate-600 transition hover:text-slate-950">Keluar</button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="hover:text-emerald-700">Masuk</a>
-                    <a href="{{ route('register') }}" class="rounded-lg bg-emerald-700 px-4 py-2 text-white hover:bg-emerald-800">Daftar</a>
+                    <a href="{{ route('login') }}" class="text-slate-600 transition hover:text-slate-950">Masuk</a>
+                    <a href="{{ route('register') }}" class="rounded-lg bg-slate-900 px-4 py-2.5 font-semibold text-white shadow-sm transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2">Daftar</a>
                 @endauth
             </div>
         </nav>
     </header>
 
-    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
         @if (session('success'))
-            <div class="mb-6 rounded-lg bg-emerald-100 p-4 text-emerald-900" role="status">{{ session('success') }}</div>
+            <div class="mb-6 rounded-xl border border-slate-200 bg-white p-4 text-slate-800 shadow-sm" role="status">{{ session('success') }}</div>
         @endif
         @if (session('error'))
-            <div class="mb-6 rounded-lg bg-red-100 p-4 text-red-900" role="alert">{{ session('error') }}</div>
+            <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900" role="alert">{{ session('error') }}</div>
         @endif
         @if ($errors->any())
-            <div class="mb-6 rounded-lg bg-red-100 p-4 text-red-900" role="alert">
+            <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900" role="alert">
                 <ul class="list-inside list-disc">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -46,5 +49,12 @@
         @endif
         @yield('content')
     </main>
+
+    <footer class="border-t border-slate-200 bg-white">
+        <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+            <p class="font-semibold text-slate-700">RumaHome</p>
+            <p>Furnitur &amp; Dekorasi Rumah &copy; {{ date('Y') }}</p>
+        </div>
+    </footer>
 </body>
 </html>
