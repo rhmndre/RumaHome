@@ -32,6 +32,7 @@ class CartController extends Controller
 
         DB::transaction(function () use ($request, $validated): void {
             $product = Product::query()
+                ->availableInMarketplace()
                 ->whereKey($validated['product_id'])
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -83,6 +84,7 @@ class CartController extends Controller
                 ->firstOrFail();
 
             $product = Product::query()
+                ->availableInMarketplace()
                 ->whereKey($ownedCartItem->product_id)
                 ->lockForUpdate()
                 ->firstOrFail();

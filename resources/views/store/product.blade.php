@@ -15,9 +15,22 @@
             <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{{ $product->name }}</h1>
             <p class="mt-4 text-2xl font-bold text-slate-900">Rp {{ number_format((float) $product->price, 0, ',', '.') }}</p>
             <p class="mt-2 text-sm text-slate-600">Stok tersedia: {{ $product->stock }}</p>
+            @if ($product->store)
+                <p class="mt-2 text-sm text-slate-600">
+                    Dijual oleh <a href="{{ route('stores.show', $product->store) }}" class="font-semibold text-slate-900 hover:underline">{{ $product->store->name }}</a>
+                </p>
+            @endif
             @if ($product->description)
                 <p class="mt-6 whitespace-pre-line text-slate-700">{{ $product->description }}</p>
             @endif
+            @auth
+                <form method="POST" action="{{ route('wishlist.store', $product) }}" class="mt-5">
+                    @csrf
+                    <button type="submit" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                        Simpan ke wishlist
+                    </button>
+                </form>
+            @endauth
             @if ($product->stock > 0)
                 @auth
                     <form method="POST" action="{{ route('cart.store') }}" class="mt-8 flex flex-wrap items-end gap-3">
@@ -37,4 +50,28 @@
             @endif
         </section>
     </div>
+
+    <section class="mt-10 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-xl font-bold text-slate-900">Ulasan pembeli</h2>
+            <p class="text-sm font-semibold text-slate-700">
+                @if ($averageRating !== null)
+                    {{ number_format((float) $averageRating, 1) }} / 5 · {{ $reviews->total() }} ulasan
+                @else
+                    Belum ada ulasan
+                @endif
+            </p>
+        </div>
+        <div class="mt-5 grid gap-4">
+            @forelse ($reviews as $review)
+                <article class="border-t border-slate-100 pt-4">
+                    <p class="font-semibold text-slate-800">{{ $review->user->name }} · {{ $review->rating }}/5</p>
+                    <p class="mt-2 whitespace-pre-line text-sm text-slate-600">{{ $review->comment }}</p>
+                </article>
+            @empty
+                <p class="text-sm text-slate-500">Belum ada ulasan yang dipublikasikan.</p>
+            @endforelse
+        </div>
+        <div class="mt-5">{{ $reviews->links() }}</div>
+    </section>
 @endsection

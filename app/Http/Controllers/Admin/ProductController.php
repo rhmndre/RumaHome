@@ -5,16 +5,20 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\AuditLogger;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
     // READ : menampilkan semua produk
     public function index()
     {
-        $products = Product::with('category')
+        $products = Product::with(['category', 'store'])
             ->latest()
             ->paginate(10);
 
@@ -116,5 +120,57 @@ class ProductController extends Controller
         return redirect()
             ->route('admin.products.index')
             ->with('success', 'Product deleted successfully.');
+    }
+
+    public function moderate(Request $request, Product $product, AuditLogger $auditLogger): RedirectResponse
+    {
+        $validated = $request->validate([
+            'moderation_status' => ['required', 'in:approved,rejected'],
+            'moderation_note' => ['required_if:moderation_status,rejected', 'nullable', 'string', 'max:1000'],
+        ]);
+
+        DB::transaction(function () use ($request, $product, $validated, $auditLogger): void {
+            $lockedProduct = Product::query()->lockForUpdate()->findOrFail($product->id);
+
+            if ($lockedProduct->moderation_status !== 'pending') {
+                throw ValidationException::withMessages([
+                    'moderation_status' => 'Produk ini sudah dimoderasi.',
+                ]);
+            }
+
+            $lockedProduct->update([
+                'moderation_status' => $validated['moderation_status'],
+                'moderation_note' => $validated['moderation_note'] ?? null,
+                'moderated_by' => $request->user()->id,
+                'moderated_at' => now(),
+            ]);
+            $auditLogger->record($request, 'product.moderated', $lockedProduct, [
+                'moderation_status' => $lockedProduct->moderation_status,
+            ]);
+        });
+
+        return redirect()
+            ->route('admin.products.index')
+            ->with('success', 'Status moderasi produk diperbarui.');
+    }
+
+    public function toggleFeatured(Request $request, Product $product, AuditLogger $auditLogger): RedirectResponse
+    {
+        DB::transaction(function () use ($request, $product, $auditLogger): void {
+            $lockedProduct = Product::query()->lockForUpdate()->findOrFail($product->id);
+
+            if ($lockedProduct->moderation_status !== 'approved') {
+                throw ValidationException::withMessages([
+                    'is_featured' => 'Hanya produk yang disetujui yang dapat dijadikan produk unggulan.',
+                ]);
+            }
+
+            $lockedProduct->update(['is_featured' => ! $lockedProduct->is_featured]);
+            $auditLogger->record($request, 'product.featured_updated', $lockedProduct, [
+                'is_featured' => $lockedProduct->is_featured,
+            ]);
+        });
+
+        return redirect()->route('admin.products.index')->with('success', 'Status produk unggulan diperbarui.');
     }
 }

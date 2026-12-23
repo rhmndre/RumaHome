@@ -66,6 +66,8 @@
                         <th class="py-3.5 px-6 w-16">No</th>
                         <th class="py-3.5 px-6">Produk</th>
                         <th class="py-3.5 px-6">Kategori</th>
+                        <th class="py-3.5 px-6">Moderasi</th>
+                        <th class="py-3.5 px-6">Unggulan</th>
                         <th class="py-3.5 px-6">Harga</th>
                         <th class="py-3.5 px-6">Stok</th>
                         <th class="py-3.5 px-6 text-right w-44">Aksi</th>
@@ -76,6 +78,20 @@
                         <tr class="hover:bg-slate-50/80 transition-colors">
                             <td class="py-4 px-6 font-medium text-slate-500">
                                 {{ $products->firstItem() + $loop->index }}
+                            </td>
+
+                            <td class="py-4 px-6">
+                                @if ($product->moderation_status === 'approved')
+                                    <form method="POST" action="{{ route('admin.products.featured.update', $product) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="rounded-md border px-2.5 py-1.5 text-xs font-semibold {{ $product->is_featured ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-slate-300 text-slate-600' }}">
+                                            {{ $product->is_featured ? 'Unggulan' : 'Jadikan unggulan' }}
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="text-xs text-slate-400">—</span>
+                                @endif
                             </td>
 
                             <!-- Kolom Gambar & Nama Produk -->
@@ -107,6 +123,35 @@
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700">
                                     {{ $product->category->name ?? 'Tanpa Kategori' }}
                                 </span>
+                                @if ($product->store)
+                                    <p class="mt-1 text-xs text-slate-500">{{ $product->store->name }}</p>
+                                @endif
+                            </td>
+
+                            <td class="py-4 px-6">
+                                <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold
+                                    {{ $product->moderation_status === 'approved' ? 'bg-emerald-50 text-emerald-700' : ($product->moderation_status === 'pending' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700') }}">
+                                    {{ ucfirst($product->moderation_status) }}
+                                </span>
+                                @if ($product->moderation_status === 'pending')
+                                    <div class="mt-2 flex flex-wrap gap-2">
+                                        <form method="POST" action="{{ route('admin.products.moderation.update', $product) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="moderation_status" value="approved">
+                                            <button type="submit" class="rounded-md bg-emerald-700 px-2.5 py-1.5 text-xs font-semibold text-white">Setujui</button>
+                                        </form>
+                                        <form method="POST" action="{{ route('admin.products.moderation.update', $product) }}" class="flex flex-wrap gap-1">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="moderation_status" value="rejected">
+                                            <input name="moderation_note" required maxlength="1000" placeholder="Alasan penolakan" class="w-36 rounded-md border-slate-300 px-2 py-1 text-xs">
+                                            <button type="submit" class="rounded-md bg-rose-700 px-2.5 py-1.5 text-xs font-semibold text-white">Tolak</button>
+                                        </form>
+                                    </div>
+                                @elseif ($product->moderation_note)
+                                    <p class="mt-1 max-w-xs text-xs text-slate-500">{{ $product->moderation_note }}</p>
+                                @endif
                             </td>
 
                             <!-- Harga -->
@@ -155,7 +200,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-12 px-6 text-center">
+                            <td colspan="8" class="py-12 px-6 text-center">
                                 <div class="flex flex-col items-center justify-center text-slate-400">
                                     <svg class="w-10 h-10 mb-2 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>

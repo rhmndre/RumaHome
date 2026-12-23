@@ -12,6 +12,11 @@
                 <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ $product->category->name }}</p>
                 <a href="{{ route('products.show', $product) }}" class="mt-1 block font-semibold text-slate-900 transition hover:text-slate-600">{{ $product->name }}</a>
                 <p class="mt-2 font-bold text-slate-900">Rp {{ number_format((float) $product->price, 0, ',', '.') }}</p>
+                @if ($product->store)
+                    <a href="{{ route('stores.show', $product->store) }}" class="mt-1 text-xs text-slate-500 hover:text-slate-800">
+                        Toko: {{ $product->store->name }}
+                    </a>
+                @endif
             </div>
         </article>
     @empty

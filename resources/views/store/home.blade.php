@@ -10,6 +10,41 @@
         <a href="{{ route('products.index') }}" class="mt-7 inline-flex rounded-lg bg-white px-5 py-3 font-semibold text-slate-900 shadow-sm transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-slate-900">Lihat semua produk</a>
     </section>
 
+    @if ($featuredProducts->isNotEmpty())
+        <section class="mt-10 sm:mt-12">
+            <div class="mb-5">
+                <p class="text-sm font-semibold uppercase tracking-wide text-slate-500">Pilihan RumaHome</p>
+                <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Produk unggulan</h2>
+            </div>
+            @include('store.partials.product-grid', ['products' => $featuredProducts])
+        </section>
+    @endif
+
+    @if ($campaigns->isNotEmpty())
+        <section class="mt-10 sm:mt-12">
+            <div class="mb-5 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <p class="text-sm font-semibold uppercase tracking-wide text-slate-500">Pilihan toko</p>
+                    <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Promosi aktif</h2>
+                </div>
+                <a href="{{ route('campaigns.index') }}" class="font-semibold text-slate-700 hover:underline">Semua promosi</a>
+            </div>
+            <div class="grid gap-6">
+                @foreach ($campaigns as $campaign)
+                    <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-900">{{ $campaign->name }}</h3>
+                        @if ($campaign->description)
+                            <p class="mt-1 text-sm text-slate-600">{{ $campaign->description }}</p>
+                        @endif
+                        <div class="mt-5">
+                            @include('store.partials.product-grid', ['products' => $campaign->submissions->pluck('product')])
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     <section class="mt-10 sm:mt-12">
         <div class="mb-5 flex flex-wrap items-end justify-between gap-4">
             <div>

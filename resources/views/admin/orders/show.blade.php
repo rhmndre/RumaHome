@@ -75,6 +75,47 @@
             </p>
         </div>
 
+        @if ($order->cancellation_status !== 'none')
+            <section class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
+                <h3 class="font-bold">Permintaan pembatalan: {{ ucfirst($order->cancellation_status) }}</h3>
+                <p class="mt-2">Alasan pembeli: {{ $order->cancellation_reason }}</p>
+                @if ($order->cancellation_review_note)
+                    <p class="mt-1">Catatan admin: {{ $order->cancellation_review_note }}</p>
+                @endif
+                @if ($order->cancellation_status === 'pending')
+                    <p class="mt-3 font-medium">Jika menyetujui pesanan yang telah dibayar, proses refund melalui Midtrans terlebih dahulu lalu catat referensinya.</p>
+                    <div class="mt-4 grid gap-4 lg:grid-cols-2">
+                        <form method="POST" action="{{ route('admin.orders.cancellation.update', $order) }}" class="grid gap-3">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="decision" value="approved">
+                            <label class="grid gap-1 text-xs font-medium text-amber-900">
+                                Referensi refund Midtrans
+                                <input name="refund_reference" required maxlength="150" class="rounded-lg border-amber-300 text-sm">
+                            </label>
+                            <label class="grid gap-1 text-xs font-medium text-amber-900">
+                                Catatan keputusan
+                                <input name="review_note" required maxlength="1000" class="rounded-lg border-amber-300 text-sm">
+                            </label>
+                            <button type="submit" class="w-fit rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Konfirmasi refund dan batalkan</button>
+                        </form>
+                        <form method="POST" action="{{ route('admin.orders.cancellation.update', $order) }}" class="grid content-start gap-3">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="decision" value="rejected">
+                            <label class="grid gap-1 text-xs font-medium text-amber-900">
+                                Alasan penolakan
+                                <input name="review_note" required maxlength="1000" class="rounded-lg border-amber-300 text-sm">
+                            </label>
+                            <button type="submit" class="w-fit rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800">Tolak permintaan</button>
+                        </form>
+                    </div>
+                @elseif ($order->refund_reference)
+                    <p class="mt-2">Referensi refund: {{ $order->refund_reference }}</p>
+                @endif
+            </section>
+        @endif
+
         <!-- Form Perbarui Status -->
         <form action="{{ route('admin.orders.update', $order) }}" method="POST" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
             @csrf
@@ -123,6 +164,11 @@
                     <dd class="mt-1 font-medium text-slate-700">{{ $order->phone }}</dd>
                 </div>
 
+                <div>
+                    <dt class="text-xs font-medium text-slate-400 uppercase tracking-wider">Nama Penerima</dt>
+                    <dd class="mt-1 font-medium text-slate-700">{{ $order->shipping_recipient_name ?? $order->customer_name }}</dd>
+                </div>
+
                 <div class="sm:col-span-2">
                     <dt class="text-xs font-medium text-slate-400 uppercase tracking-wider">Alamat Pengiriman</dt>
                     <dd class="mt-1 text-slate-700 leading-relaxed">{{ $order->shipping_address }}</dd>
@@ -152,6 +198,14 @@
                         <span>Status Pesanan</span>
                         <span class="font-medium text-slate-700">{{ ucfirst($order->status) }}</span>
                     </div>
+                    <div class="flex justify-between text-slate-500">
+                        <span>Status Pembayaran</span>
+                        <span class="font-medium text-slate-700">{{ ucfirst($order->payment_status) }}</span>
+                    </div>
+                    <div class="flex justify-between text-slate-500">
+                        <span>Diskon Voucher</span>
+                        <span class="font-medium text-emerald-700">− Rp {{ number_format((float) $order->discount_total, 0, ',', '.') }}</span>
+                    </div>
                 </div>
             </div>
 
@@ -166,6 +220,38 @@
         </div>
 
     </div>
+
+    @if ($order->sellerOrders->isNotEmpty())
+        <section class="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+            <h3 class="mb-4 border-b border-slate-100 pb-3 text-base font-bold text-slate-800">Pesanan per toko</h3>
+            <div class="grid gap-3">
+                @foreach ($order->sellerOrders as $sellerOrder)
+                    <article class="rounded-lg border border-slate-200 p-4">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <h4 class="font-semibold text-slate-900">{{ $sellerOrder->store?->name ?? 'RumaHome' }}</h4>
+                                <p class="mt-1 text-sm text-slate-600">{{ $sellerOrder->order_number }}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-semibold text-slate-900">{{ ucfirst($sellerOrder->status) }}</p>
+                                <p class="text-sm text-slate-600">Rp {{ number_format((float) $sellerOrder->subtotal, 0, ',', '.') }}</p>
+                            </div>
+                        </div>
+                        @if ($sellerOrder->carrier || $sellerOrder->tracking_number)
+                            <p class="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
+                                {{ $sellerOrder->carrier ?? 'Kurir belum diisi' }} · Resi {{ $sellerOrder->tracking_number ?? 'belum tersedia' }}
+                            </p>
+                        @endif
+                        <ul class="mt-3 grid gap-1 text-sm text-slate-600">
+                            @foreach ($sellerOrder->items as $item)
+                                <li>{{ $item->product_name }} × {{ $item->quantity }}</li>
+                            @endforeach
+                        </ul>
+                    </article>
+                @endforeach
+            </div>
+        </section>
+    @endif
 
     <!-- Tabel Rincian Produk yang Dipesan -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">

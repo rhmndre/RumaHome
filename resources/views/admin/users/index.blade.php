@@ -46,7 +46,7 @@
         <div class="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
                 <h2 class="text-lg font-bold text-slate-800">Daftar Pengguna</h2>
-                <p class="text-sm text-slate-500 mt-0.5">Kelola akun pelanggan dan administrator yang terdaftar di RumaHome.</p>
+                <p class="text-sm text-slate-500 mt-0.5">Kelola akun pelanggan, seller, dan administrator RumaHome.</p>
             </div>
 
             @if(Route::has('admin.users.create'))

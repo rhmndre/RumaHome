@@ -16,8 +16,20 @@
 
             <div class="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-medium">
                 <a href="{{ route('products.index') }}" class="text-slate-600 transition hover:text-slate-950">Produk</a>
+                <a href="{{ route('campaigns.index') }}" class="text-slate-600 transition hover:text-slate-950">Promosi</a>
                 @auth
                     <a href="{{ route('cart.index') }}" class="text-slate-600 transition hover:text-slate-950">Keranjang</a>
+                    <a href="{{ route('wishlist.index') }}" class="text-slate-600 transition hover:text-slate-950">Wishlist</a>
+                    <a href="{{ route('orders.index') }}" class="text-slate-600 transition hover:text-slate-950">Pesanan</a>
+                    <a href="{{ route('addresses.index') }}" class="text-slate-600 transition hover:text-slate-950">Alamat</a>
+                    @if (auth()->user()->role === 'seller' && auth()->user()->store?->status === 'verified')
+                        <a href="{{ route('seller.dashboard') }}" class="text-slate-600 transition hover:text-slate-950">Dashboard Toko</a>
+                        <a href="{{ route('seller.campaigns.index') }}" class="text-slate-600 transition hover:text-slate-950">Promosi Toko</a>
+                    @elseif (auth()->user()->role !== 'admin')
+                        <a href="{{ route('seller.apply') }}" class="text-slate-600 transition hover:text-slate-950">
+                            {{ auth()->user()->store ? 'Status Toko' : 'Buka Toko' }}
+                        </a>
+                    @endif
                     <a href="{{ route('profile.edit') }}" class="max-w-40 truncate text-slate-600 transition hover:text-slate-950">{{ auth()->user()->name }}</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
